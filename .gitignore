@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+
+# DVC
+.dvc/tmp/
+.dvc/cache/
+
+# Airflow
+airflow.cfg
+airflow.db
+logs/
+*.log
+
+# IDE
+.vscode/
+.idea/
+
+# Secrets
+*.key
+*.pem
+
+# Data (храним через DVC)
+data/*.csv
+models/*.pkl
+
+# Metrics
+*.json
