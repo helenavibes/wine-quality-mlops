@@ -22,8 +22,8 @@ test_api:
   stage: test
   image: python:3.9
   before_script:
-    - pip install -r requirements.txt
-    - pip install pytest httpx
+    - pip install --upgrade pip
+    - pip install fastapi uvicorn joblib pandas scikit-learn pytest httpx
   script:
     - pytest tests/ -v
   only:
