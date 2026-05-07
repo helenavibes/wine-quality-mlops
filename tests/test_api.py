@@ -4,30 +4,43 @@ import sys
 import os
 import joblib
 import numpy as np
+from sklearn.ensemble import RandomForestClassifier
 
+# Добавляем путь к корню проекта
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
-from api.app import app
 
 
-# Подменяем загрузку модели для тестов
+# СОЗДАЁМ ФИКТИВНУЮ МОДЕЛЬ ПЕРЕД ТЕСТАМИ
 @pytest.fixture(scope="session", autouse=True)
-def mock_model():
-    """Создаёт фиктивную модель для тестов, если реальной нет"""
-    from sklearn.ensemble import RandomForestClassifier
-    model = RandomForestClassifier(n_estimators=10, random_state=42)
-    # Обучаем на простых данных
-    X = np.random.rand(100, 11)
-    y = np.random.randint(0, 10, 100)
-    model.fit(X, y)
-
-    # Сохраняем во временный файл и подменяем путь
+def create_mock_model():
+    """Создаёт фиктивную модель для тестов (если нет реальной)"""
     os.makedirs("models", exist_ok=True)
-    joblib.dump(model, "models/model.pkl")
+    model_path = "models/model.pkl"
 
-    # Перезагружаем приложение
+    # Если модели нет — создаём фиктивную
+    if not os.path.exists(model_path):
+        print("Creating mock model for tests...")
+        model = RandomForestClassifier(n_estimators=10, random_state=42)
+        # Обучаем на случайных данных
+        X = np.random.rand(100, 11)
+        y = np.random.randint(0, 10, 100)
+        model.fit(X, y)
+        joblib.dump(model, model_path)
+        print(f"Mock model saved to {model_path}")
+
+    # Перезагружаем приложение, чтобы оно подхватило модель
     from api.app import load_model
     load_model()
 
+    yield
+
+    # Очистка после тестов (опционально)
+    # if os.path.exists(model_path):
+    #     os.remove(model_path)
+
+
+# Импортируем app ПОСЛЕ создания модели
+from api.app import app
 
 client = TestClient(app)
 
