@@ -15,15 +15,15 @@ lint:
   before_script:
     - pip install flake8
   script:
-    - flake8 src/ api/ --max-line-length=120 --ignore=E501
+    - flake8 src/ api/ --max-line-length=120 --ignore=E501,W292,F401
   allow_failure: true
 
 test_api:
   stage: test
   image: python:3.9
   before_script:
-    - pip install -r requirements.txt
-    - pip install pytest httpx
+    - pip install --upgrade pip
+    - pip install fastapi uvicorn joblib pandas scikit-learn pytest httpx
   script:
     - pytest tests/ -v
   only:

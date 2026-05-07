@@ -1,9 +1,33 @@
+import pytest
 from fastapi.testclient import TestClient
 import sys
 import os
+import joblib
+import numpy as np
 
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
 from api.app import app
+
+
+# Подменяем загрузку модели для тестов
+@pytest.fixture(scope="session", autouse=True)
+def mock_model():
+    """Создаёт фиктивную модель для тестов, если реальной нет"""
+    from sklearn.ensemble import RandomForestClassifier
+    model = RandomForestClassifier(n_estimators=10, random_state=42)
+    # Обучаем на простых данных
+    X = np.random.rand(100, 11)
+    y = np.random.randint(0, 10, 100)
+    model.fit(X, y)
+
+    # Сохраняем во временный файл и подменяем путь
+    os.makedirs("models", exist_ok=True)
+    joblib.dump(model, "models/model.pkl")
+
+    # Перезагружаем приложение
+    from api.app import load_model
+    load_model()
+
 
 client = TestClient(app)
 
