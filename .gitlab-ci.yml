@@ -1,0 +1,32 @@
+stages:
+  - lint
+  - test
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+cache:
+  paths:
+    - .cache/pip
+
+lint:
+  stage: lint
+  image: python:3.9
+  before_script:
+    - pip install flake8
+  script:
+    - flake8 src/ api/ --max-line-length=120 --ignore=E501
+  allow_failure: true
+
+test_api:
+  stage: test
+  image: python:3.9
+  before_script:
+    - pip install -r requirements.txt
+    - pip install pytest httpx
+  script:
+    - pytest tests/ -v
+  only:
+    - merge_requests
+    - main
+    - develop

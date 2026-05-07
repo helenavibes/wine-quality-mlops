@@ -29,3 +29,6 @@ models/*.pkl
 
 # Metrics
 *.json
+mlflow.db
+mlruns/
+.dvc/config
