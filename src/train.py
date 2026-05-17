@@ -49,9 +49,9 @@ def train_and_track():
     with open('model_metrics.json', 'w') as f:
         json.dump(metrics, f, indent=2)
 
-    print(f"Model saved to models/model.pkl")
-    print(f"Metrics saved to model_metrics.json")
-    print(f"Test accuracy: {accuracy:.4f}")
+    print("Model saved to models/model.pkl")
+    print("Metrics saved to model_metrics.json")
+    print("Test accuracy: {accuracy:.4f}")
 
     # Добавляем модель и метрики в DVC
     subprocess.run(["dvc", "add", "models/model.pkl"], capture_output=True)
