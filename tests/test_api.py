@@ -1,9 +1,30 @@
 from fastapi.testclient import TestClient
 import sys
 import os
+import joblib
+import numpy as np
+from sklearn.ensemble import RandomForestClassifier
 
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
-from api.app import app
+
+# Принудительно создаём модель перед импортом API
+os.makedirs("models", exist_ok=True)
+model_path = "models/model.pkl"
+
+if not os.path.exists(model_path):
+    print("Creating mock model...")
+    model = RandomForestClassifier(n_estimators=10, random_state=42)
+    X = np.random.rand(100, 11)
+    y = np.random.randint(0, 10, 100)
+    model.fit(X, y)
+    joblib.dump(model, model_path)
+    print(f"Mock model saved to {model_path}")
+
+# Теперь импортируем API (оно должно подхватить модель)
+from api.app import app, load_model
+
+# Перезагружаем модель для уверенности
+load_model()
 
 client = TestClient(app)
 
