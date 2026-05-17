@@ -3,10 +3,10 @@ import pandas as pd
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 import os
+import subprocess
 
 app = FastAPI(title="Wine Quality API", description="API for predicting wine quality")
 
-# Глобальная переменная для модели
 model = None
 
 
@@ -27,9 +27,13 @@ class WineFeatures(BaseModel):
 def load_model():
     global model
     try:
-        # Получаем абсолютный путь к модели
         base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         model_path = os.path.join(base_dir, "models", "model.pkl")
+
+        # Скачиваем модель из DVC, если её нет
+        if not os.path.exists(model_path):
+            print("Model not found locally, running dvc pull...")
+            subprocess.run(["dvc", "pull"], cwd=base_dir, capture_output=True)
 
         if os.path.exists(model_path):
             model = joblib.load(model_path)
@@ -41,6 +45,11 @@ def load_model():
     except Exception as e:
         print(f"❌ Error loading model: {e}")
         return False
+
+
+@app.on_event("startup")
+async def startup_event():
+    load_model()
 
 
 @app.get("/healthcheck")
@@ -96,5 +105,5 @@ async def predict(features: WineFeatures):
         raise HTTPException(status_code=500, detail="Internal server error")
 
 
-# Загружаем модель при старте приложения
-load_model()
+if __name__ == "__main__":
+    load_model()

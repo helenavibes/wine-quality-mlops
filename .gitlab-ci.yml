@@ -1,4 +1,5 @@
 stages:
+  - pull
   - lint
   - test
 
@@ -8,6 +9,22 @@ variables:
 cache:
   paths:
     - .cache/pip
+
+pull_data:
+  stage: pull
+  image: python:3.9
+  before_script:
+    - pip install dvc dvc-s3
+    - dvc remote add storage s3://elena-shakura-pff8958/wine-mlops
+    - dvc remote modify storage endpointurl https://s3.lab.karpov.courses
+    - dvc remote modify storage use_ssl true
+  script:
+    - dvc pull
+  only:
+    - merge_requests
+    - main
+    - develop
+  allow_failure: false
 
 lint:
   stage: lint
@@ -23,7 +40,11 @@ test_api:
   image: python:3.9
   before_script:
     - pip install --upgrade pip
-    - pip install fastapi uvicorn joblib pandas scikit-learn pytest httpx
+    - pip install fastapi uvicorn joblib pandas scikit-learn pytest httpx dvc dvc-s3
+    - dvc remote add storage s3://elena-shakura-pff8958/wine-mlops
+    - dvc remote modify storage endpointurl https://s3.lab.karpov.courses
+    - dvc remote modify storage use_ssl true
+    - dvc pull
   script:
     - pytest tests/ -v
   only:
