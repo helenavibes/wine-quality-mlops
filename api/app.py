@@ -30,21 +30,19 @@ def load_model():
         base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         model_path = os.path.join(base_dir, "models", "model.pkl")
 
-        # Проверяем несколько возможных путей
-        possible_paths = [
-            model_path,
-            "models/model.pkl",
-            os.path.join(os.getcwd(), "models", "model.pkl")
-        ]
+        # === КЛЮЧЕВОЕ ИСПРАВЛЕНИЕ: подтягиваем модель через DVC ===
+        print("Running dvc pull to get the latest model...")
+        result = subprocess.run(["dvc", "pull"], cwd=base_dir, capture_output=True, text=True)
+        if result.returncode != 0:
+            print(f"dvc pull failed: {result.stderr}")
 
-        for path in possible_paths:
-            if os.path.exists(path):
-                model = joblib.load(path)
-                print(f"✅ Model loaded successfully from {path}")
-                return True
-
-        print(f"❌ model.pkl not found. Checked: {possible_paths}")
-        return False
+        if os.path.exists(model_path):
+            model = joblib.load(model_path)
+            print(f"✅ Model loaded successfully from {model_path}")
+            return True
+        else:
+            print(f"❌ model.pkl not found at {model_path}")
+            return False
     except Exception as e:
         print(f"❌ Error loading model: {e}")
         return False
@@ -106,7 +104,3 @@ async def predict(features: WineFeatures):
     except Exception as e:
         print(f"Prediction error: {e}")
         raise HTTPException(status_code=500, detail="Internal server error")
-
-
-if __name__ == "__main__":
-    load_model()

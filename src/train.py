@@ -51,12 +51,18 @@ def train_and_track():
 
     print("Model saved to models/model.pkl")
     print("Metrics saved to model_metrics.json")
-    print("Test accuracy: {accuracy:.4f}")
+    print(f"Test accuracy: {accuracy:.4f}")
 
-    # Добавляем модель и метрики в DVC
-    subprocess.run(["dvc", "add", "models/model.pkl"], capture_output=True)
-    subprocess.run(["dvc", "add", "model_metrics.json"], capture_output=True)
-    subprocess.run(["dvc", "push"], capture_output=True)
+    # === ОБЯЗАТЕЛЬНО: добавляем модель и метрики в DVC ===
+    subprocess.run(["dvc", "add", "models/model.pkl"], check=True)
+    subprocess.run(["dvc", "add", "model_metrics.json"], check=True)
+
+    # Коммитим изменения в Git
+    subprocess.run(["git", "add", "models/model.pkl.dvc", "model_metrics.json.dvc"], check=True)
+    subprocess.run(["git", "commit", "-m", "Add model and metrics to DVC"], check=True)
+
+    # Пушим в DVC remote
+    subprocess.run(["dvc", "push"], check=True)
 
     return best_model, metrics
 

@@ -1,30 +1,14 @@
 from fastapi.testclient import TestClient
 import sys
 import os
-import joblib
-import numpy as np
-from sklearn.ensemble import RandomForestClassifier
 
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
 
-# Принудительно создаём модель перед импортом API
-os.makedirs("models", exist_ok=True)
-model_path = "models/model.pkl"
+# === КЛЮЧЕВОЕ ИСПРАВЛЕНИЕ: подтягиваем реальную модель через DVC ===
+print("Pulling model from DVC for tests...")
+os.system("dvc pull")
 
-if not os.path.exists(model_path):
-    print("Creating mock model...")
-    model = RandomForestClassifier(n_estimators=10, random_state=42)
-    X = np.random.rand(100, 11)
-    y = np.random.randint(0, 10, 100)
-    model.fit(X, y)
-    joblib.dump(model, model_path)
-    print(f"Mock model saved to {model_path}")
-
-# Теперь импортируем API (оно должно подхватить модель)
-from api.app import app, load_model
-
-# Перезагружаем модель для уверенности
-load_model()
+from api.app import app
 
 client = TestClient(app)
 
@@ -33,6 +17,7 @@ def test_healthcheck():
     response = client.get("/healthcheck")
     assert response.status_code == 200
     assert response.json()["status"] == "ok"
+    assert response.json()["model_loaded"] == True
 
 
 def test_model_info():
