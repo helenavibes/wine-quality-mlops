@@ -15,7 +15,7 @@ test_api:
     - pip install --upgrade pip
     - pip install -r requirements.txt
     # Настраиваем DVC remote
-    - dvc remote add storage s3://elena-shakura-pff8958/wine-mlops
+    - dvc remote add -d storage s3://elena-shakura-pff8958/wine-mlops
     - dvc remote modify storage endpointurl https://s3.lab.karpov.courses
     - dvc remote modify storage use_ssl true
     - dvc remote modify storage access_key_id $AWS_ACCESS_KEY_ID
