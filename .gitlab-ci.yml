@@ -12,15 +12,17 @@ cache:
 
 test_api:
   stage: test
-  image: python:3.9
+  image: python:3.11
   before_script:
     - pip install --upgrade pip
-    - pip install dvc dvc-s3 fastapi uvicorn joblib pandas scikit-learn pytest httpx
-    - dvc remote add storage s3://elena-shakura-pff8958/wine-mlops
+    - pip install -r requirements.txt
+    # Настраиваем DVC remote
+    - dvc remote add -d storage s3://elena-shakura-pff8958/wine-mlops
     - dvc remote modify storage endpointurl https://s3.lab.karpov.courses
     - dvc remote modify storage use_ssl true
     - dvc remote modify storage access_key_id $AWS_ACCESS_KEY_ID
     - dvc remote modify storage secret_access_key $AWS_SECRET_ACCESS_KEY
+    # Скачиваем модель из DVC
     - dvc pull
   script:
     - pytest tests/ -v

@@ -9,7 +9,6 @@ app = FastAPI(title="Wine Quality API", description="API for predicting wine qua
 
 model = None
 
-
 class WineFeatures(BaseModel):
     fixed_acidity: float
     volatile_acidity: float
@@ -30,7 +29,7 @@ def load_model():
         base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         model_path = os.path.join(base_dir, "models", "model.pkl")
 
-        # === КЛЮЧЕВОЕ ИСПРАВЛЕНИЕ: подтягиваем модель через DVC ===
+        # === ДЕЛАЕМ DVC PULL ===
         print("Running dvc pull to get the latest model...")
         result = subprocess.run(["dvc", "pull"], cwd=base_dir, capture_output=True, text=True)
         if result.returncode != 0:
@@ -53,6 +52,7 @@ async def startup_event():
     load_model()
 
 
+# Этот эндпоинт можно оставить, он пригодится
 @app.get("/healthcheck")
 async def healthcheck():
     if model is None:

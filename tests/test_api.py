@@ -4,11 +4,12 @@ import os
 
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
 
-# === КЛЮЧЕВОЕ ИСПРАВЛЕНИЕ: подтягиваем реальную модель через DVC ===
-print("Pulling model from DVC for tests...")
-os.system("dvc pull")
+# Импортируем app
+from api.app import app, load_model
 
-from api.app import app
+# === ПРИНУДИТЕЛЬНО ЗАГРУЖАЕМ МОДЕЛЬ ПЕРЕД ТЕСТАМИ ===
+print("Forcing model load for tests...")
+load_model()
 
 client = TestClient(app)
 
