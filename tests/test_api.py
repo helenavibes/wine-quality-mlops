@@ -4,31 +4,15 @@ import os
 
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
 
-# === ДИАГНОСТИКА: Проверяем, что DVC реально скачал модель ===
-import subprocess
-print("\n=== Diagnostic ===")
-print(f"Current dir: {os.getcwd()}")
-print(f"models/ exists: {os.path.exists('models')}")
-print(f"models/model.pkl exists: {os.path.exists('models/model.pkl')}")
-if os.path.exists('models/model.pkl'):
-    import joblib
-    try:
-        test_model = joblib.load('models/model.pkl')
-        print(f"✅ Model file is VALID and loadable. Type: {type(test_model)}")
-    except Exception as e:
-        print(f"❌ Model file is CORRUPTED or unloadable: {e}")
-else:
-    print("❌ Model file is MISSING after dvc pull")
+# Импортируем app
+from api.app import app, load_model
 
-# Давайте также посмотрим, что именно скачал DVC
-subprocess.run(["ls", "-la", "models/"])
-
-print("=== End Diagnostic ===\n")
-
-# Теперь импортируем app
-from api.app import app
+# === ПРИНУДИТЕЛЬНО ЗАГРУЖАЕМ МОДЕЛЬ ПЕРЕД ТЕСТАМИ ===
+print("Forcing model load for tests...")
+load_model()
 
 client = TestClient(app)
+
 
 def test_healthcheck():
     response = client.get("/healthcheck")
@@ -67,23 +51,3 @@ def test_predict():
 def test_predict_invalid():
     response = client.post("/predict", json={})
     assert response.status_code == 422
-
-
-def load_model():
-    global model
-    try:
-        base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        model_path = os.path.join(base_dir, "models", "model.pkl")
-
-        print(f"Looking for model at: {model_path}")
-
-        if os.path.exists(model_path):
-            model = joblib.load(model_path)
-            print(f"✅ Model loaded successfully")
-            return True
-        else:
-            print(f"❌ model.pkl not found at {model_path}")
-            return False
-    except Exception as e:
-        print(f"❌ Error loading model: {e}")
-        return False

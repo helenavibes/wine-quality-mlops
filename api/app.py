@@ -9,7 +9,6 @@ app = FastAPI(title="Wine Quality API", description="API for predicting wine qua
 
 model = None
 
-
 class WineFeatures(BaseModel):
     fixed_acidity: float
     volatile_acidity: float
@@ -30,15 +29,11 @@ def load_model():
         base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         model_path = os.path.join(base_dir, "models", "model.pkl")
 
-        # === ДОБАВЛЯЕМ DVC PULL ===
-        print("Running dvc pull to get the latest model...")
-        result = subprocess.run(["dvc", "pull"], cwd=base_dir, capture_output=True, text=True)
-        if result.returncode != 0:
-            print(f"dvc pull failed: {result.stderr}")
+        print(f"Looking for model at: {model_path}")
 
         if os.path.exists(model_path):
             model = joblib.load(model_path)
-            print(f"✅ Model loaded successfully from {model_path}")
+            print(f"✅ Model loaded successfully")
             return True
         else:
             print(f"❌ model.pkl not found at {model_path}")
@@ -53,6 +48,7 @@ async def startup_event():
     load_model()
 
 
+# Этот эндпоинт можно оставить, он пригодится
 @app.get("/healthcheck")
 async def healthcheck():
     if model is None:
@@ -104,7 +100,3 @@ async def predict(features: WineFeatures):
     except Exception as e:
         print(f"Prediction error: {e}")
         raise HTTPException(status_code=500, detail="Internal server error")
-
-
-if __name__ == "__main__":
-    load_model()
