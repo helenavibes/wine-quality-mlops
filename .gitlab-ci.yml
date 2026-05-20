@@ -13,7 +13,7 @@ test_api:
   image: python:3.9
   before_script:
     - pip install --upgrade pip
-    - pip install dvc dvc-s3 fastapi uvicorn joblib pandas scikit-learn pytest httpx
+    - pip install -r requirements.txt
     # Настраиваем DVC remote
     - dvc remote add storage s3://elena-shakura-pff8958/wine-mlops
     - dvc remote modify storage endpointurl https://s3.lab.karpov.courses
